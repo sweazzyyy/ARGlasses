@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Виртуальная примерка очков</title>
+  <!-- Сайт лежит в папке app; GitHub Pages публикует корень репозитория -->
+  <meta http-equiv="refresh" content="0; url=app/">
+  <link rel="canonical" href="app/">
+  <style>body{margin:0;background:#161513;color:#efe9de;font:15px system-ui,sans-serif;display:grid;place-items:center;height:100vh}a{color:#c8a24a}</style>
+</head>
+<body>
+  <p>Переходим к примерке… <a href="app/">Открыть сайт</a></p>
+  <script>location.replace('app/' + location.search + location.hash);</script>
+</body>
+</html>

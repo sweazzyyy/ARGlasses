@@ -54,7 +54,7 @@ npx -y http-server app -p 8080 -c-1
 
 Примерка конкретной модели: **http://localhost:8080/tryon.html?model=aviator**
 
-Развёртывание: при каждом пуше в ветку `main` workflow `.github/workflows/pages.yml` публикует папку `app` на GitHub Pages. Альтернатива — перетащить папку `app` на https://app.netlify.com/drop.
+Развёртывание: GitHub Pages публикует ветку `main` из корня репозитория; корневой `index.html` переадресует на `app/`, файл `.nojekyll` отключает обработку Jekyll. Альтернатива — перетащить папку `app` на https://app.netlify.com/drop.
 
 ## Документы
 
