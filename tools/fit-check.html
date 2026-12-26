@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>fit check</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;background:#222;color:#ddd;font:12px monospace}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas><pre id="log"></pre>
+<script type="module">
+// Временная страница разработки: посадка моделей на каноническое лицо MindAR
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MODELS as ALL, loadGlasses } from './js/catalog.js';
+const MODELS = ALL.slice(+(new URLSearchParams(location.search).get('from') || 0)); // открывать из папки app: скопируйте файл туда
+
+const OBJ_URL = 'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/src/face-target/face-geometry/canonical-face-model.obj';
+const objText = await fetch(OBJ_URL).then(r => r.text());
+const lm = objText.split('\n').filter(l => l.startsWith('v ')).map(l => l.split(/\s+/).slice(1, 4).map(Number));
+const faceObj = new OBJLoader().parse(objText);
+faceObj.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0xd9b8a0, roughness: 0.8 }); });
+
+const avg = (ids) => ids.reduce((a, i) => a.add(new THREE.Vector3(...lm[i])), new THREE.Vector3()).divideScalar(ids.length);
+const eyeR = avg([33, 133]), eyeL = avg([362, 263]);
+const mid = eyeR.clone().add(eyeL).multiplyScalar(0.5);
+const bridge = new THREE.Vector3(...lm[168]);
+const ipd = eyeR.distanceTo(eyeL);
+const Z_OFFSET = parseFloat(new URLSearchParams(location.search).get('z') || '0.4');
+
+const W = 240, H = 190, COLS = 2;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * COLS, H * MODELS.length);
+renderer.setScissorTest(true);
+
+const log = [];
+for (let i = 0; i < MODELS.length; i++) {
+  const m = MODELS[i];
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x2a2724);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 2));
+  const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(3, 5, 8); scene.add(d);
+  scene.add(faceObj.clone());
+  const g = await loadGlasses(m, { forAR: true });
+  const fit = new THREE.Group();
+  fit.add(g);
+  fit.position.set(mid.x, mid.y, bridge.z + Z_OFFSET);
+  fit.scale.setScalar(ipd / 6.2);
+  scene.add(fit);
+  log.push(`${m.id}: width ${m.widthCm}cm depth ${g.userData.depthCm.toFixed(1)}cm`);
+
+  const views = [
+    { pos: [0, 2, 40], look: [0, 1.5, 0] },
+    { pos: [-30, 6, 22], look: [0, 1.5, 0] },
+  ];
+  views.forEach((v, j) => {
+    const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+    cam.position.set(...v.pos); cam.lookAt(...v.look);
+    const x = j * W, y = (MODELS.length - 1 - i) * H;
+    renderer.setViewport(x, y, W, H); renderer.setScissor(x, y, W, H);
+    renderer.render(scene, cam);
+  });
+}
+document.getElementById('log').textContent = log.join('\n') + `\nipd=${ipd.toFixed(2)} bridge.z=${bridge.z.toFixed(2)} mid=${mid.toArray().map(n=>n.toFixed(2))}`;
+window.__done = true;
+</script></body></html>

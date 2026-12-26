@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>fit figure</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;background:#fff}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Временная страница: рисунок для записки — посадка 6 моделей на каноническое лицо
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MODELS, loadGlasses, faceFit, FIT } from './js/catalog.js';
+const qs = new URLSearchParams(location.search);
+if (qs.has('y')) FIT.Y_OFFSET_CM = parseFloat(qs.get('y'));
+const objText = await fetch('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/src/face-target/face-geometry/canonical-face-model.obj').then(r => r.text());
+const lm = objText.split('\n').filter(l => l.startsWith('v ')).map(l => l.split(/\s+/).slice(1, 4).map(Number));
+const face = new OBJLoader().parse(objText);
+face.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0xd8c3b3, roughness: 0.85 }); });
+const avg = (ids) => ids.reduce((a, i) => a.add(new THREE.Vector3(...lm[i])), new THREE.Vector3()).divideScalar(ids.length);
+const eyeR = avg([33, 133]), eyeL = avg([362, 263]);
+const mid = eyeR.clone().add(eyeL).multiplyScalar(0.5);
+const bridge = new THREE.Vector3(...lm[168]);
+const PICK = (qs.get('ids') || '').split(',').filter(Boolean);
+const LIST = PICK.length ? MODELS.filter(m => PICK.includes(m.id)) : MODELS;
+const W = PICK.length ? 340 : 200, H = PICK.length ? 300 : 230, COLS = PICK.length ? LIST.length : 7, ROWS = PICK.length ? 1 : 2;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W * COLS, H * ROWS);
+renderer.setScissorTest(true);
+const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+for (let i = 0; i < LIST.length; i++) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf3f1ee);
+  scene.environment = env;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 1.2));
+  const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(4, 6, 10); scene.add(d);
+  scene.add(face.clone());
+  const g = await loadGlasses(LIST[i], { forAR: true });
+  const fit = new THREE.Group(); fit.add(g);
+  const { target, scale } = faceFit(lm);
+  fit.position.copy(target);
+  fit.scale.setScalar(scale * parseFloat(qs.get('k') || '1'));
+  scene.add(fit);
+  // Метки: красные — центры глаз, зелёная — точка 6 (спинка носа)
+  const dot = (p, c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: c, depthTest: false })); m.position.copy(p); m.renderOrder = 10; scene.add(m); };
+  if (qs.get('marks')) { dot(eyeR, 0xff2020); dot(eyeL, 0xff2020); dot(new THREE.Vector3(...lm[6]), 0x20c040); }
+  const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+  if (qs.get('side')) { cam.position.set(-32, 3, 16); cam.lookAt(0, 1.5, 1); } else if (PICK.length) { cam.position.set(-6, 2.5, 40); cam.lookAt(0, 1.2, 0); } else { cam.position.set(-13, 4, 44); cam.lookAt(0, 0.8, 0); }
+  const x = (i % COLS) * W, y = (ROWS - 1 - Math.floor(i / COLS)) * H;
+  renderer.setViewport(x, y, W, H); renderer.setScissor(x, y, W, H);
+  renderer.render(scene, cam);
+}
+window.__done = true;
+</script></body></html>

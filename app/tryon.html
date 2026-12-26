@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#161513">
+  <title>Примерка очков</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "mindar-face-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-face-three.prod.js"
+    }
+  }
+  </script>
+</head>
+<body class="tryon-page">
+  <!-- Загрузка -->
+  <div id="loading-screen" class="screen-center" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Запускаем камеру и отслеживание лица</p>
+    <p class="muted-note">Браузер попросит разрешить доступ к камере</p>
+  </div>
+
+  <!-- Ошибка -->
+  <div id="error-screen" class="screen-center hidden" role="alert">
+    <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" x2="22" y1="2" y2="22"/><path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16"/><path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5"/><path d="M14.121 15.121A3 3 0 1 1 9.88 10.88"/></svg>
+    <h2 id="error-title">Камера недоступна</h2>
+    <p id="error-text">Разрешите доступ к камере в настройках браузера и попробуйте снова.</p>
+    <div class="error-actions">
+      <button id="retry-btn" class="btn btn-primary">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Попробовать снова
+      </button>
+      <a class="btn btn-secondary" href="index.html#collection">К коллекции</a>
+    </div>
+  </div>
+
+  <!-- AR-сцена -->
+  <div id="ar-container" class="hidden"></div>
+
+  <!-- Интерфейс поверх AR -->
+  <div id="ui-overlay" class="hidden">
+    <div id="top-bar">
+      <a class="back-link" href="index.html#collection" aria-label="Вернуться к коллекции">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Коллекция
+      </a>
+      <div class="model-label">
+        <span id="model-name">Khronos Sunglasses</span>
+        <span id="model-kind"></span>
+      </div>
+    </div>
+
+    <div id="panel">
+      <label id="size-control">
+        <span class="size-label">Ширина</span>
+        <input id="size-slider" type="range" min="0.85" max="1.2" step="0.01" value="1" aria-label="Ширина оправы">
+        <output id="size-value" class="mono">151 мм</output>
+      </label>
+
+      <button id="photo-btn" class="btn btn-primary btn-block">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        Сделать снимок
+      </button>
+    </div>
+  </div>
+
+  <!-- Превью снимка -->
+  <div id="photo-modal" class="hidden" role="dialog" aria-label="Снимок примерки">
+    <div class="photo-card">
+      <img id="photo-preview" alt="Снимок примерки">
+      <div class="photo-actions">
+        <a id="photo-download" class="btn btn-primary" download="primerka.png">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Скачать
+        </a>
+        <button id="photo-close" class="btn btn-secondary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/tryon.js"></script>
+</body>
+</html>

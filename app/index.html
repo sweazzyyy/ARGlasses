@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#161513">
+  <meta name="description" content="Виртуальная примерка очков в браузере: выберите оправу и посмотрите, как она сидит на вашем лице, с помощью камеры и WebAR.">
+  <title>Виртуальная примерка очков</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="models/khronos-sunglasses.glb" as="fetch" crossorigin>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body class="landing">
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">Виртуальная примерка очков</a>
+      <nav class="nav-links" aria-label="Разделы">
+        <a href="#collection">Коллекция</a>
+        <a href="#how">Как это работает</a>
+        <a href="#about">О проекте</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href="tryon.html">Примерить</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Первый экран -->
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Примерьте очки, не выходя из браузера</h1>
+        <p class="lead">Выберите оправу из коллекции, и камера покажет, как она сидит. <span data-count>14</span> настоящих 3D-моделей, ничего не нужно устанавливать.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="tryon.html?model=khronos">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Примерить в AR
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#collection">Вся коллекция</a>
+        </div>
+        <p class="meta">Видео обрабатывается на устройстве и никуда не отправляется</p>
+      </div>
+
+      <figure class="stage">
+        <model-viewer id="hero-model"
+          src="models/khronos-sunglasses.glb"
+          alt="3D-модель солнцезащитных очков Khronos Sunglasses"
+          camera-controls disable-zoom disable-pan
+          auto-rotate auto-rotate-delay="0" rotation-per-second="14deg"
+          interaction-prompt="none"
+          camera-orbit="28deg 80deg auto" field-of-view="24deg"
+          environment-image="neutral" exposure="1.05"
+          shadow-intensity="0.9" shadow-softness="1">
+        </model-viewer>
+        <figcaption class="stage-caption">
+          <span>Khronos Sunglasses <span class="dim">· радужные линзы</span></span>
+          <span class="mono">151 мм</span>
+        </figcaption>
+        <span class="stage-hint mono">Покрутите модель</span>
+      </figure>
+    </section>
+
+    <!-- Коллекция -->
+    <section id="collection" class="section">
+      <div class="section-head section-head-row">
+        <div>
+          <h2>Коллекция</h2>
+          <p>Нажмите на оправу, чтобы примерить её в дополненной реальности</p>
+        </div>
+        <div id="filters" class="filters" role="tablist" aria-label="Тип оправ"></div>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <!-- Как это работает -->
+    <section id="how" class="section">
+      <div class="section-head">
+        <h2>Как это работает</h2>
+        <p>Три шага и меньше минуты</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num mono">01</span>
+          <h3>Выберите оправу</h3>
+          <p>Покрутите модели в коллекции и нажмите на понравившуюся.</p>
+        </li>
+        <li class="step">
+          <span class="step-num mono">02</span>
+          <h3>Разрешите камеру</h3>
+          <p>Приложение найдёт лицо по 468 точкам и посадит оправу на переносицу. Очки следуют за поворотами головы.</p>
+        </li>
+        <li class="step">
+          <span class="step-num mono">03</span>
+          <h3>Сравните и сохраните</h3>
+          <p>Подберите ширину оправы в миллиметрах и сделайте снимок. Чтобы примерить другую модель, вернитесь в коллекцию.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- О проекте -->
+    <section id="about" class="section about">
+      <div class="about-text">
+        <h2>О проекте</h2>
+        <p>Курсовая работа по дисциплине «Разработка кроссплатформенных приложений дополненной реальности», РТУ МИРЭА, кафедра игровой индустрии.</p>
+        <p>Примерка работает на технологии WebAR: трекинг лица выполняет MindAR на основе MediaPipe FaceMesh, 3D-графику рисует three.js. Один и тот же код запускается на телефоне и компьютере, без магазинов приложений.</p>
+      </div>
+      <dl class="facts">
+        <div><dt class="mono">468</dt><dd>точек лица в каждом кадре</dd></div>
+        <div><dt class="mono" data-count>14</dt><dd>настоящих 3D-моделей в формате glTF</dd></div>
+        <div><dt class="mono">0</dt><dd>приложений нужно установить</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>Кутбиддинов С.Б., группа ИКБО-31-24 · руководитель ст. преп. Колодочкин А.А. · 2026</p>
+      <details class="credits">
+        <summary>Авторы 3D-моделей</summary>
+        <ul id="credits"></ul>
+      </details>
+    </div>
+  </footer>
+
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>
